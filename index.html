@@ -334,6 +334,32 @@
     color: var(--text);
   }
   .daily-card.is-loading .daily-text { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .daily-cats { margin-bottom: 16px; }
+  .daily-cat {
+    margin-left: auto; padding: 2px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  }
+  .daily-cat[hidden] { display: none; }
+  .daily-title {
+    position: relative; margin: 12px 0 0;
+    font-size: 22px; line-height: 1.4; letter-spacing: -.02em; font-weight: 800;
+  }
+  .daily-title[hidden] { display: none; }
+  .daily-text p { margin: 0 0 12px; }
+  .daily-text p:last-child { margin-bottom: 0; }
+  .daily-text.clamped {
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .daily-text.clamped p { display: inline; margin: 0; }
+  .daily-text.clamped p::after { content: ""; }
+  .daily-more {
+    margin: 10px 0 16px; padding: 0; border: 0; background: none;
+    color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+  .daily-more[hidden] { display: none; }
+  .daily-more:hover { text-decoration: underline; }
   .daily-source { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .daily-source .tag {
     padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -519,13 +545,26 @@
   <div class="section-head">
     <div>
       <h2>每日<span>一记</span></h2>
-      <p>每天自动发布一条内容，也支持手动投稿</p>
+      <p>每天一篇 AI 短篇小说，也支持手动投稿</p>
     </div>
+  </div>
+  <div class="chips daily-cats" id="dailyCats">
+    <button class="chip active" data-cat="all">全部</button>
+    <button class="chip" data-cat="科技">科技</button>
+    <button class="chip" data-cat="AI">AI</button>
+    <button class="chip" data-cat="育娃">育娃</button>
+    <button class="chip" data-cat="时事">时事</button>
+    <button class="chip" data-cat="随笔">随笔</button>
   </div>
   <div class="daily-grid">
     <article class="daily-card is-loading" id="dailyCard" aria-live="polite">
-      <div class="daily-date"><b id="dailyFlag">TODAY</b><span id="dailyDate">加载中…</span></div>
-      <p class="daily-text" id="dailyText">正在读取今天的记录…</p>
+      <div class="daily-date">
+        <b id="dailyFlag">TODAY</b><span id="dailyDate">加载中…</span>
+        <span class="daily-cat" id="dailyCat" hidden></span>
+      </div>
+      <h3 class="daily-title" id="dailyTitle" hidden></h3>
+      <div class="daily-text" id="dailyText">正在读取今天的记录…</div>
+      <button class="daily-more" id="dailyMore" type="button" hidden>展开全文</button>
       <div class="daily-source" id="dailySource"></div>
     </article>
     <div class="daily-history">
@@ -886,27 +925,57 @@ loadHitokoto();
 const dailyCard = document.getElementById('dailyCard');
 const dailyFlag = document.getElementById('dailyFlag');
 const dailyDate = document.getElementById('dailyDate');
+const dailyCat = document.getElementById('dailyCat');
+const dailyTitle = document.getElementById('dailyTitle');
 const dailyText = document.getElementById('dailyText');
+const dailyMore = document.getElementById('dailyMore');
 const dailySource = document.getElementById('dailySource');
 const dailyList = document.getElementById('dailyList');
 const dailyCount = document.getElementById('dailyCount');
+const dailyCats = document.getElementById('dailyCats');
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+let dailyEntries = [];
+let dailyFilter = 'all';
+let dailyKey = '';
 
 const todayStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+const entryKey = e => `${e.date}|${e.title || ''}`;
+
 function prettyDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   return `${y} 年 ${m} 月 ${d} 日 · ${WEEKDAYS[new Date(y, m - 1, d).getDay()]}`;
 }
 
-function showDaily(entry, index) {
+function fillParagraphs(text) {
+  dailyText.textContent = '';
+  text.split(/\n{2,}/).forEach(chunk => {
+    const content = chunk.trim();
+    if (!content) return;
+    const p = document.createElement('p');
+    p.textContent = content;
+    dailyText.appendChild(p);
+  });
+}
+
+function showDaily(entry) {
   dailyCard.classList.remove('is-loading');
   dailyFlag.textContent = entry.date === todayStr() ? 'TODAY' : 'ARCHIVE';
   dailyDate.textContent = prettyDate(entry.date);
-  dailyText.textContent = entry.text;
+  dailyCat.hidden = !entry.category;
+  dailyCat.textContent = entry.category || '';
+  dailyTitle.hidden = !entry.title;
+  dailyTitle.textContent = entry.title || '';
+  fillParagraphs(entry.text);
+
+  const needsClamp = entry.text.length > 260;
+  dailyText.classList.toggle('clamped', needsClamp);
+  dailyMore.hidden = !needsClamp;
+  dailyMore.textContent = '展开全文';
 
   dailySource.textContent = '';
   if (entry.source) {
@@ -922,17 +991,35 @@ function showDaily(entry, index) {
     dailySource.appendChild(span);
   }
 
-  dailyList.querySelectorAll('.daily-item').forEach((el, i) => el.classList.toggle('active', i === index));
+  dailyKey = entryKey(entry);
+  dailyList.querySelectorAll('.daily-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.key === dailyKey);
+  });
 }
 
-function renderDailyList(entries) {
-  dailyCount.textContent = `共 ${entries.length} 条`;
+function renderDailyList() {
+  const list = dailyEntries.filter(e => dailyFilter === 'all' || e.category === dailyFilter);
+  dailyCount.textContent = dailyFilter === 'all'
+    ? `共 ${dailyEntries.length} 条`
+    : `${dailyFilter} · ${list.length} 条`;
   dailyList.textContent = '';
-  entries.forEach((entry, i) => {
+
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'daily-item';
+    empty.style.cursor = 'default';
+    empty.textContent = '这个分类还没有记录';
+    dailyList.appendChild(empty);
+    return;
+  }
+
+  list.forEach(entry => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'daily-item';
+    btn.dataset.key = entryKey(entry);
     btn.title = entry.text;
+    if (entryKey(entry) === dailyKey) btn.classList.add('active');
 
     const date = document.createElement('span');
     date.className = 'di-date';
@@ -940,10 +1027,10 @@ function renderDailyList(entries) {
 
     const text = document.createElement('span');
     text.className = 'di-text';
-    text.textContent = entry.text;
+    text.textContent = entry.title || entry.text;
 
     btn.append(date, text);
-    btn.addEventListener('click', () => showDaily(entry, i));
+    btn.addEventListener('click', () => showDaily(entry));
     dailyList.appendChild(btn);
   });
 }
@@ -958,20 +1045,38 @@ async function loadDaily() {
       .sort((a, b) => String(b.date).localeCompare(String(a.date)));
     if (!entries.length) throw new Error('empty');
 
-    renderDailyList(entries);
-    showDaily(entries[0], 0);
+    dailyEntries = entries;
+    renderDailyList();
+    showDaily(entries[0]);
   } catch (err) {
     dailyCard.classList.remove('is-loading');
     dailyFlag.textContent = 'NOTICE';
     dailyDate.textContent = '';
+    dailyTitle.hidden = true;
+    dailyCat.hidden = true;
+    dailyMore.hidden = true;
     dailyText.textContent = '暂时没有读到今天的记录，稍后刷新试试。';
     dailySource.textContent = '';
     const tip = document.createElement('span');
-    tip.textContent = '内容由 GitHub Actions 每天定时更新';
+    tip.textContent = '内容由每日发布流程更新';
     dailySource.appendChild(tip);
     dailyCount.textContent = '暂无记录';
   }
 }
+
+dailyCats.addEventListener('click', e => {
+  const btn = e.target.closest('.chip');
+  if (!btn) return;
+  dailyFilter = btn.dataset.cat;
+  dailyCats.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
+  renderDailyList();
+});
+
+dailyMore.addEventListener('click', () => {
+  const clamped = dailyText.classList.toggle('clamped');
+  dailyMore.textContent = clamped ? '展开全文' : '收起全文';
+});
+
 loadDaily();
 
 render();

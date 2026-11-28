@@ -2,8 +2,8 @@ name: 每日一记
 
 on:
   schedule:
-    # 每天 UTC 00:00，即北京时间 08:00
-    - cron: "0 0 * * *"
+    # 每天 UTC 13:00，即北京时间 21:00。仅当天还没有故事时兜底发布一条一言
+    - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
       text:
