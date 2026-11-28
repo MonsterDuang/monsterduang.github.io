@@ -281,6 +281,70 @@
   .hitokoto-btn.spinning svg { animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* ---------- 关于 ---------- */
+  .about { padding: 26px 0 10px; }
+  .about-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+  .panel {
+    padding: 24px 24px 22px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow);
+  }
+  .panel h3 {
+    margin: 0 0 14px; font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel h3::before {
+    content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--accent);
+  }
+  .panel p { margin: 0 0 12px; font-size: 14px; line-height: 1.8; color: var(--muted); }
+  .panel p:last-child { margin-bottom: 0; }
+  .panel p b { color: var(--text); font-weight: 600; }
+
+  .skill-row { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; font-size: 13px; }
+  .skill-row:last-child { margin-bottom: 0; }
+  .skill-name { width: 92px; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+  .skill-name i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .skill-bar {
+    flex: 1; height: 6px; border-radius: 999px; overflow: hidden;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .skill-bar span { display: block; height: 100%; border-radius: 999px; transition: width .6s cubic-bezier(.2,.7,.3,1); }
+  .skill-count { width: 24px; text-align: right; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+
+  /* ---------- 作品年表 ---------- */
+  .timeline { padding: 6px 0 80px; }
+  .years { border-top: 1px solid var(--border); }
+  .year-row {
+    display: grid; grid-template-columns: 130px 1fr; gap: 22px; align-items: start;
+    padding: 20px 0; border-bottom: 1px solid var(--border);
+  }
+  .year-label b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
+  .year-label span { font-size: 12px; color: var(--muted); }
+  .year-items { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+  .year-item {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--muted); font-size: 12.5px;
+    transition: color .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .year-item:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .year-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .year-item.live .dot { background: #1a9c63; }
+  html[data-theme="dark"] .year-item.live .dot { background: #46d392; }
+
+  /* ---------- 回到顶部 ---------- */
+  .to-top {
+    position: fixed; right: 24px; bottom: 24px; z-index: 60;
+    display: grid; place-items: center; width: 42px; height: 42px;
+    border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    box-shadow: var(--shadow);
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s, border-color .2s ease, color .2s ease;
+  }
+  .to-top.show { opacity: 1; visibility: visible; transform: none; }
+  .to-top:hover { color: var(--accent); border-color: var(--accent); }
+
   /* ---------- 页脚 ---------- */
   footer { border-top: 1px solid var(--border); padding: 34px 0 44px; }
   .foot-inner {
@@ -303,6 +367,11 @@
     .nav-links a:not(.keep) { display: none; }
     .toolbar { padding: 12px; }
     .grid { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    .panel { padding: 20px 18px; }
+    .year-row { grid-template-columns: 1fr; gap: 10px; padding: 16px 0; }
+    .year-label { display: flex; align-items: baseline; gap: 10px; }
+    .to-top { right: 16px; bottom: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -315,7 +384,9 @@
   <div class="wrap nav-inner">
     <a class="brand" href="#top"><span class="brand-dot"></span>Monster<span style="color:var(--muted);font-weight:500">/dev</span></a>
     <div class="nav-links">
+      <a href="#about" class="keep">关于</a>
       <a href="#projects" class="keep">作品</a>
+      <a href="#timeline">年表</a>
       <a href="https://github.com/MonsterDuang" target="_blank" rel="noopener" class="keep">GitHub ↗</a>
       <button class="theme-btn" id="themeBtn" aria-label="切换主题" title="切换明暗主题">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -367,6 +438,21 @@
   </div>
 </header>
 
+<section class="about wrap" id="about">
+  <div class="about-grid">
+    <div class="panel">
+      <h3>关于我</h3>
+      <p>我是 Monster，工作与 GitHub 上都是这个 ID。白天写给用户看的界面，晚上写给自己玩的小工具。</p>
+      <p>这些年攒下的东西大致分三类：<b>页面与组件</b>（Vue / React / 原生 JS）、<b>数据可视化</b>（ECharts、地图、图表组件），以及 <b>各种小玩意</b>（浏览器插件、小游戏、倒计时）。</p>
+      <p>喜欢把想法尽快做成能点的东西，再慢慢打磨细节。所有代码都开源在 GitHub，欢迎随手逛逛。</p>
+    </div>
+    <div class="panel">
+      <h3>技术栈分布</h3>
+      <div id="skills"></div>
+    </div>
+  </div>
+</section>
+
 <main class="projects wrap" id="projects">
   <div class="section-head">
     <div>
@@ -397,10 +483,24 @@
   <div class="grid" id="grid"></div>
 </main>
 
+<section class="timeline wrap" id="timeline">
+  <div class="section-head">
+    <div>
+      <h2>作品<span>年表</span></h2>
+      <p id="timelineText">按年份回看这些年的产出</p>
+    </div>
+  </div>
+  <div class="years" id="years"></div>
+</section>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部" title="回到顶部">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
 <footer>
   <div class="wrap foot-inner">
     <span>© <span id="year">2026</span> Monster · 所有项目托管于 <a href="https://github.com/MonsterDuang?tab=repositories" target="_blank" rel="noopener">GitHub</a></span>
-    <span>共收录 <b id="footCount">39</b> 个仓库 · 数据更新于 2026-11-28</span>
+    <span>共收录 <b id="footCount">39</b> 个仓库 · 数据更新于 2026-11-28 · <a href="https://github.com/MonsterDuang/monsterduang.github.io" target="_blank" rel="noopener">本站源码</a></span>
   </div>
 </footer>
 
@@ -474,6 +574,48 @@ document.getElementById('statLangs').textContent = langs.length;
 document.getElementById('statYear').textContent = earliest;
 document.getElementById('footCount').textContent = REPOS.length;
 document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- 技术栈分布 ---------- */
+const skillBox = document.getElementById('skills');
+const langCounts = {};
+REPOS.forEach(r => { if (r.lang) langCounts[r.lang] = (langCounts[r.lang] || 0) + 1; });
+const maxLangCount = Math.max(...Object.values(langCounts));
+Object.entries(langCounts)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .forEach(([lang, count]) => {
+    const color = LANG_COLORS[lang] || 'var(--muted)';
+    const row = document.createElement('div');
+    row.className = 'skill-row';
+    row.innerHTML = `
+      <span class="skill-name"><i style="background:${color}"></i>${lang}</span>
+      <span class="skill-bar"><span style="width:${Math.round(count / maxLangCount * 100)}%;background:${color}"></span></span>
+      <span class="skill-count">${count}</span>`;
+    skillBox.appendChild(row);
+  });
+
+/* ---------- 作品年表 ---------- */
+const yearsBox = document.getElementById('years');
+const byYear = {};
+REPOS.forEach(r => {
+  const y = r.updated.slice(0, 4);
+  (byYear[y] = byYear[y] || []).push(r);
+});
+const yearKeys = Object.keys(byYear).sort((a, b) => b - a);
+const escapes = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+yearKeys.forEach(y => {
+  const items = byYear[y].sort((a, b) => b.ts - a.ts);
+  const row = document.createElement('div');
+  row.className = 'year-row';
+  row.innerHTML = `
+    <div class="year-label"><b>${y}</b><span>${items.length} 个项目</span></div>
+    <div class="year-items">${items.map(r => `
+      <a class="year-item${r.live ? ' live' : ''}" href="${r.link}" target="_blank" rel="noopener" title="${escapes(r.desc || r.name)}">
+        <span class="dot"></span>${escapes(r.name)}
+      </a>`).join('')}</div>`;
+  yearsBox.appendChild(row);
+});
+document.getElementById('timelineText').textContent =
+  `从 ${yearKeys[yearKeys.length - 1]} 到 ${yearKeys[0]}，跨 ${yearKeys.length} 个年份的产出记录`;
 
 /* ---------- 语言筛选 ---------- */
 const langChips = document.getElementById('langChips');
@@ -603,9 +745,31 @@ btnTheme.addEventListener('click', () => {
   localStorage.setItem('theme', root.dataset.theme);
 });
 
-/* ---------- 导航滚动效果 ---------- */
+/* ---------- 导航滚动效果 & 回到顶部 ---------- */
 const nav = document.getElementById('nav');
-addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+const toTop = document.getElementById('toTop');
+addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', scrollY > 8);
+  toTop.classList.toggle('show', scrollY > 600);
+}, { passive: true });
+toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+
+/* ---------- 搜索快捷键 ---------- */
+const qInput = document.getElementById('q');
+qInput.title = '按 / 快速搜索';
+addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== qInput) {
+    e.preventDefault();
+    qInput.focus();
+    document.getElementById('projects').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (e.key === 'Escape' && document.activeElement === qInput) {
+    qInput.value = '';
+    state.q = '';
+    render();
+    qInput.blur();
+  }
+});
 
 /* ---------- 一言 ---------- */
 const hitokotoText = document.getElementById('hitokotoText');
