@@ -68,13 +68,21 @@
   .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
   .nav-links a:hover { color: var(--text); }
   .theme-btn {
-    display: grid; place-items: center;
+    position: relative; display: grid; place-items: center;
     width: 34px; height: 34px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface);
     color: var(--text); cursor: pointer;
     transition: transform .2s ease, border-color .2s ease;
   }
   .theme-btn:hover { transform: rotate(-12deg); border-color: var(--accent); }
+  .theme-icon {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    transition: transform .5s cubic-bezier(.34, 1.4, .64, 1), opacity .28s ease;
+  }
+  .icon-sun { opacity: 0; transform: rotate(-120deg) scale(.35); }
+  .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
+  html[data-theme="dark"] .icon-sun { opacity: 1; transform: rotate(0) scale(1); }
+  html[data-theme="dark"] .icon-moon { opacity: 0; transform: rotate(120deg) scale(.35); }
 
   /* ---------- Hero ---------- */
   .hero { position: relative; overflow: hidden; padding: 84px 0 56px; }
@@ -476,8 +484,13 @@
       <a href="#projects" class="keep">作品</a>
       <a href="#timeline">年表</a>
       <a href="https://github.com/MonsterDuang" target="_blank" rel="noopener" class="keep">GitHub ↗</a>
-      <button class="theme-btn" id="themeBtn" aria-label="切换主题" title="切换明暗主题">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <button class="theme-btn" id="themeBtn" aria-label="切换到深色模式" title="切换到深色模式">
+        <span class="theme-icon icon-moon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </span>
+        <span class="theme-icon icon-sun">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </span>
       </button>
     </div>
   </div>
@@ -861,9 +874,18 @@ const btnTheme = document.getElementById('themeBtn');
 const savedTheme = localStorage.getItem('theme');
 if (savedTheme) root.dataset.theme = savedTheme;
 else if (window.matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+
+function syncThemeLabel() {
+  const label = root.dataset.theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+  btnTheme.setAttribute('aria-label', label);
+  btnTheme.title = label;
+}
+syncThemeLabel();
+
 btnTheme.addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('theme', root.dataset.theme);
+  syncThemeLabel();
 });
 
 /* ---------- 导航滚动效果 & 回到顶部 ---------- */
