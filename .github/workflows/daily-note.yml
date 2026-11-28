@@ -1,0 +1,43 @@
+name: 每日一记
+
+on:
+  schedule:
+    # 每天 UTC 00:00，即北京时间 08:00
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "要发布的内容（留空则自动抓取一条一言）"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-note
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 生成今日内容
+        env:
+          DAILY_TEXT: ${{ inputs.text }}
+        run: python3 scripts/publish_daily.py
+
+      - name: 提交并推送
+        run: |
+          if [ -z "$(git status --porcelain data/daily.json)" ]; then
+            echo "没有新内容，结束。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily.json
+          git commit -m "chore: 更新每日一记"
+          git push
