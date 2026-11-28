@@ -2,12 +2,12 @@ name: 每日一记
 
 on:
   schedule:
-    # 每天 UTC 00:00，即北京时间 08:00。优先从故事库存发布，库存空则用一言兜底
-    - cron: "0 0 * * *"
+    # 每天 UTC 13:00，即北京时间 21:00。当天若还没有故事，发一条一言兜底
+    - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
       text:
-        description: "临时要发布的一句话（留空则从故事库存发布）"
+        description: "临时要发布的一句话（留空则自动抓取一言）"
         required: false
         type: string
 
@@ -28,22 +28,16 @@ jobs:
       - name: 生成今日内容
         env:
           DAILY_TEXT: ${{ inputs.text }}
-        run: |
-          if [ -n "$DAILY_TEXT" ]; then
-            python3 scripts/publish_daily.py
-          elif ! python3 scripts/publish_from_backlog.py; then
-            echo "故事库存为空，回退为一言兜底"
-            python3 scripts/publish_daily.py
-          fi
+        run: python3 scripts/publish_daily.py
 
       - name: 提交并推送
         run: |
-          if [ -z "$(git status --porcelain data/)" ]; then
+          if [ -z "$(git status --porcelain data/daily.json)" ]; then
             echo "没有新内容，结束。"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/daily.json data/backlog.json
+          git add data/daily.json
           git commit -m "chore: 更新每日一记"
           git push
