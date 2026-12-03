@@ -6,7 +6,7 @@
   LLM_BASE_URL  可选，默认 https://api.deepseek.com/v1
   LLM_MODEL     可选，默认 deepseek-chat
 
-未配置 Key 或调用失败时返回非 0，由工作流回退为一言兜底。
+未配置 Key 或调用失败时返回非 0，当天不会写入内容。
 """
 import json
 import os

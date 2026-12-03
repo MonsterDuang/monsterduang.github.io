@@ -34,9 +34,8 @@ jobs:
         run: |
           if [ -n "$DAILY_TEXT" ]; then
             python3 scripts/publish_daily.py
-          elif ! python3 scripts/generate_story.py; then
-            echo "AI 生成不可用，回退为一言兜底"
-            python3 scripts/publish_daily.py
+          else
+            python3 scripts/generate_story.py
           fi
 
       - name: 提交并推送
