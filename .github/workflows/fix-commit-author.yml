@@ -1,0 +1,42 @@
+name: 修正自动提交作者
+
+# 云端定时任务偶尔会以自己的机器人身份提交「每日一记」，
+# 导致提交记录中缺少仓库主身份。这里在推送后自动把作者改回 MonsterDuang。
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fix-commit-author
+  cancel-in-progress: false
+
+jobs:
+  fix-author:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 检查并修正作者
+        run: |
+          AUTHOR_EMAIL=$(git log -1 --format='%ae')
+          AUTHOR_NAME=$(git log -1 --format='%an')
+          echo "HEAD 作者：${AUTHOR_NAME} <${AUTHOR_EMAIL}>"
+
+          if [ "$AUTHOR_EMAIL" != "solo-agent@trae.ai" ]; then
+            echo "不是自动提交机器人的提交，跳过。"
+            exit 0
+          fi
+
+          git config user.name "MonsterDuang"
+          git config user.email "monsterluo1119@yeah.net"
+          git commit --amend --no-edit --reset-author
+          git push --force-with-lease origin main
